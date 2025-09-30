@@ -398,6 +398,134 @@ def get_conversation(conversation_id):
         logger.error(f"Error fetching conversation: {e}")
         raise DatabaseError("Failed to fetch conversation")
 
+@app.route('/api/conversations', methods=['GET'])
+@login_required
+@error_handler
+def get_conversations():
+    """Get all conversations with pagination and search."""
+    try:
+        page = request.args.get('page', 1, type=int)
+        per_page = request.args.get('per_page', 20, type=int)
+        search_query = request.args.get('search', '', type=str).strip()
+        
+        # Limit per_page to reasonable value
+        per_page = min(per_page, 100)
+        
+        # Base query: get first message of each conversation for preview
+        subquery = select(
+            ChatHistory.conversation_id,
+            db.func.min(ChatHistory.timestamp).label('first_timestamp'),
+            db.func.max(ChatHistory.timestamp).label('last_timestamp')
+        ).where(
+            ChatHistory.user_id == current_user.id
+        ).group_by(ChatHistory.conversation_id).subquery()
+        
+        # Get first messages for titles
+        statement = select(ChatHistory).join(
+            subquery,
+            (ChatHistory.conversation_id == subquery.c.conversation_id) &
+            (ChatHistory.timestamp == subquery.c.first_timestamp)
+        )
+        
+        # Add search filter if provided
+        if search_query:
+            statement = statement.where(
+                or_(
+                    ChatHistory.query.like(f'%{search_query}%'),
+                    ChatHistory.response.like(f'%{search_query}%')
+                )
+            )
+        
+        # Order by last message time
+        statement = statement.join(
+            subquery,
+            ChatHistory.conversation_id == subquery.c.conversation_id
+        ).order_by(subquery.c.last_timestamp.desc())
+        
+        # Get total count
+        count_statement = select(db.func.count()).select_from(
+            select(ChatHistory.conversation_id).where(
+                ChatHistory.user_id == current_user.id
+            ).group_by(ChatHistory.conversation_id).subquery()
+        )
+        total = db.session.execute(count_statement).scalar() or 0
+        
+        # Apply pagination
+        offset = (page - 1) * per_page
+        statement = statement.offset(offset).limit(per_page)
+        
+        messages = db.session.execute(statement).scalars().all()
+        
+        conversations = []
+        for msg in messages:
+            # Get the last timestamp for this conversation
+            last_msg = db.session.execute(
+                select(ChatHistory).where(
+                    ChatHistory.user_id == current_user.id,
+                    ChatHistory.conversation_id == msg.conversation_id
+                ).order_by(ChatHistory.timestamp.desc()).limit(1)
+            ).scalar_one_or_none()
+            
+            if last_msg:
+                # Create a title from first query (truncate to 50 chars)
+                title = msg.query[:50] + '...' if len(msg.query) > 50 else msg.query
+                
+                conversations.append({
+                    'conversation_id': msg.conversation_id,
+                    'title': title,
+                    'preview': msg.query[:100] + '...' if len(msg.query) > 100 else msg.query,
+                    'last_message_time': last_msg.timestamp.isoformat(),
+                    'timestamp': last_msg.timestamp.strftime('%Y-%m-%d %H:%M')
+                })
+        
+        return jsonify({
+            'conversations': conversations,
+            'page': page,
+            'per_page': per_page,
+            'total': total,
+            'total_pages': (total + per_page - 1) // per_page
+        })
+    except Exception as e:
+        logger.error(f"Error fetching conversations: {e}")
+        raise DatabaseError("Failed to fetch conversations")
+
+@app.route('/api/conversation/<conversation_id>', methods=['DELETE'])
+@login_required
+@error_handler
+def delete_conversation(conversation_id):
+    """Delete a conversation."""
+    try:
+        # Validate conversation_id format
+        conversation_id = SecurityValidator.sanitize_input(conversation_id, max_length=36)
+        
+        # Delete all messages in the conversation
+        deleted = db.session.execute(
+            select(ChatHistory).where(
+                ChatHistory.user_id == current_user.id,
+                ChatHistory.conversation_id == conversation_id
+            )
+        ).scalars().all()
+        
+        if not deleted:
+            raise ResourceNotFoundError("Conversation not found")
+        
+        for msg in deleted:
+            db.session.delete(msg)
+        
+        db.session.commit()
+        
+        # Clear session if this was the active conversation
+        if session.get('conversation_id') == conversation_id:
+            session.pop('conversation_id', None)
+        
+        return jsonify({"message": "Conversation deleted successfully"})
+    except ResourceNotFoundError as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Error deleting conversation: {e}")
+        db.session.rollback()
+        raise DatabaseError("Failed to delete conversation")
+
 @app.route('/api/upload', methods=['POST'])
 @login_required
 @error_handler
