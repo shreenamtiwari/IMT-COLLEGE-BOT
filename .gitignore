@@ -3,16 +3,37 @@
 
 # Python virtual environment
 venv/
+env/
+ENV/
+*.pyc
+__pycache__/
 
 # IDE and OS files
 .idea/
 .vscode/
-__pycache__/
-*.pyc
 .DS_Store
+*.swp
+*.swo
+*~
 
 # Generated data and log files
 backend/app.log
+backend/*.log
 backend/admin_documents/
 backend/chroma_db/
 backend/static/uploads/
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary files
+*.tmp
+.tmp/

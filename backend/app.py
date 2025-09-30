@@ -21,7 +21,7 @@ from models import db, User, ChatHistory, AdminDocument, FAQ
 from security import SecurityValidator, FileValidator
 from exceptions import (
     ValidationError, AuthenticationError, AuthorizationError,
-    FileProcessingError, DatabaseError, ExternalServiceError
+    FileProcessingError, DatabaseError, ExternalServiceError, ResourceNotFoundError
 )
 from middleware import admin_required, rate_limit, validate_json_request, error_handler
 from database import setup_database_engine
@@ -152,6 +152,11 @@ def handle_authentication_error(error):
 @app.errorhandler(AuthorizationError)
 def handle_authorization_error(error):
     logger.warning(f"Authorization error: {error.message}")
+    return jsonify({"error": error.message}), error.status_code
+
+@app.errorhandler(ResourceNotFoundError)
+def handle_resource_not_found_error(error):
+    logger.warning(f"Resource not found: {error.message}")
     return jsonify({"error": error.message}), error.status_code
 
 @app.errorhandler(FileProcessingError)
