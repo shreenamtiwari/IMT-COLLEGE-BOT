@@ -5,6 +5,131 @@
     <title>Chat History</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .search-btn {
+            padding: 10px 20px;
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .search-btn:hover {
+            background-color: #3367d6;
+        }
+        .history-item {
+            position: relative;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: all 0.2s;
+        }
+        .history-item:hover {
+            background-color: #f8f9fa;
+            border-color: #4285f4;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .history-title {
+            font-weight: 500;
+            margin: 0 0 5px 0;
+            color: #202124;
+        }
+        .history-preview {
+            font-size: 14px;
+            color: #5f6368;
+            margin: 5px 0;
+        }
+        .history-time {
+            font-size: 12px;
+            color: #80868b;
+            margin-top: 5px;
+        }
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 10px;
+            background-color: #ea4335;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .history-item:hover .delete-btn {
+            opacity: 1;
+        }
+        .delete-btn:hover {
+            background-color: #d33b2c;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .pagination button {
+            padding: 8px 16px;
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .pagination button:disabled {
+            background-color: #e0e0e0;
+            cursor: not-allowed;
+        }
+        .pagination span {
+            color: #5f6368;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #5f6368;
+        }
+        .error {
+            color: #ea4335;
+            padding: 20px;
+            text-align: center;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #5f6368;
+        }
+        .date-group {
+            margin: 20px 0 10px 0;
+            font-weight: 500;
+            color: #5f6368;
+            font-size: 14px;
+        }
+    </style>
 </head>
 <body>
     <div class="main-container">
@@ -21,17 +146,21 @@
             </form>
         </div>
         <div class="content-container">
-            <div class="content-header"><h1>Conversation History</h1></div>
-            <div class="history-list">
-                {% if conversations %}
-                    {% for conv in conversations %}
-                    <a href="#" class="history-item" data-id="{{ conv.conversation_id }}">
-                        <p class="history-title">Conversation from {{ conv.last_message_time.strftime('%Y-%m-%d %H:%M') }}</p>
-                    </a>
-                    {% endfor %}
-                {% else %}
-                    <p>No chat history found.</p>
-                {% endif %}
+            <div class="history-header">
+                <h1>Conversation History</h1>
+            </div>
+            <div class="search-container">
+                <input type="text" id="search-input" class="search-input" placeholder="Search conversations...">
+                <button id="search-btn" class="search-btn">Search</button>
+                <button id="clear-search-btn" class="search-btn" style="background-color: #5f6368;">Clear</button>
+            </div>
+            <div id="history-container" class="history-list">
+                <div class="loading">Loading conversations...</div>
+            </div>
+            <div id="pagination-container" class="pagination" style="display: none;">
+                <button id="prev-page">Previous</button>
+                <span id="page-info"></span>
+                <button id="next-page">Next</button>
             </div>
         </div>
     </div>
