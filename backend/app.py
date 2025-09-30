@@ -229,14 +229,14 @@ def signup_page(): return render_template('signup.html')
 @app.route('/admin/browse_documents')
 @login_required
 def browse_documents_page():
-    if current_user.email != ADMIN_EMAIL:
+    if current_user.email != Config.ADMIN_EMAIL:
         return redirect(url_for('chat_page'))
     return render_template('browse_documents.html', user=current_user)
     
 @app.route('/admin/chat')
 @login_required
 def admin_chat_page():
-    if current_user.email != ADMIN_EMAIL:
+    if current_user.email != Config.ADMIN_EMAIL:
         return redirect(url_for('chat_page'))
     if 'conversation_id' not in session:
         session['conversation_id'] = str(uuid.uuid4())
@@ -245,14 +245,14 @@ def admin_chat_page():
 @app.route('/admin/profile')
 @login_required
 def admin_profile_page():
-    if current_user.email != ADMIN_EMAIL:
+    if current_user.email != Config.ADMIN_EMAIL:
         return redirect(url_for('profile_page'))
     return render_template('admin_profile.html', user=current_user)
 
 @app.route('/admin')
 @login_required
 def admin_page():
-    if current_user.email != ADMIN_EMAIL:
+    if current_user.email != Config.ADMIN_EMAIL:
         return redirect(url_for('chat_page'))
     return render_template('admin.html', user=current_user)
 
@@ -933,7 +933,7 @@ def get_docs_by_category(category):
 @app.route('/api/docs/search', methods=['GET'])
 @login_required
 def search_docs():
-    if current_user.email != ADMIN_EMAIL: return jsonify({"error": "Unauthorized"}), 403
+    if current_user.email != Config.ADMIN_EMAIL: return jsonify({"error": "Unauthorized"}), 403
     query = request.args.get('q', '')
     if len(query) < 2: return jsonify([])
     search_term = f"%{query}%"
@@ -1002,7 +1002,7 @@ def generate_dynamic_faq():
 @app.route('/api/admin/download_doc/<int:doc_id>')
 @login_required
 def download_doc(doc_id):
-    if current_user.email != ADMIN_EMAIL: return "Unauthorized", 403
+    if current_user.email != Config.ADMIN_EMAIL: return "Unauthorized", 403
     doc = db.session.get(AdminDocument, doc_id)
     if not doc: return "File not found.", 404
     return send_from_directory(ADMIN_DOCS_FOLDER, doc.file_name, as_attachment=True)
@@ -1010,7 +1010,7 @@ def download_doc(doc_id):
 @app.route('/api/admin/view_doc/<int:doc_id>')
 @login_required
 def view_doc(doc_id):
-    if current_user.email != ADMIN_EMAIL: return "Unauthorized", 403
+    if current_user.email != Config.ADMIN_EMAIL: return "Unauthorized", 403
     doc = db.session.get(AdminDocument, doc_id)
     if not doc: return "File not found.", 404
     return send_from_directory(ADMIN_DOCS_FOLDER, doc.file_name)
