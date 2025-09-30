@@ -420,8 +420,8 @@ def get_conversations():
             ChatHistory.user_id == current_user.id
         ).group_by(ChatHistory.conversation_id).subquery()
         
-        # Get first messages for titles
-        statement = select(ChatHistory).join(
+        # Get first messages for titles and join with subquery for timestamps
+        statement = select(ChatHistory, subquery.c.last_timestamp).join(
             subquery,
             (ChatHistory.conversation_id == subquery.c.conversation_id) &
             (ChatHistory.timestamp == subquery.c.first_timestamp)
@@ -436,11 +436,8 @@ def get_conversations():
                 )
             )
         
-        # Order by last message time
-        statement = statement.join(
-            subquery,
-            ChatHistory.conversation_id == subquery.c.conversation_id
-        ).order_by(subquery.c.last_timestamp.desc())
+        # Order by last message time from the already joined subquery
+        statement = statement.order_by(subquery.c.last_timestamp.desc())
         
         # Get total count
         count_statement = select(db.func.count()).select_from(
@@ -454,29 +451,23 @@ def get_conversations():
         offset = (page - 1) * per_page
         statement = statement.offset(offset).limit(per_page)
         
-        messages = db.session.execute(statement).scalars().all()
+        results = db.session.execute(statement).all()
         
         conversations = []
-        for msg in messages:
-            # Get the last timestamp for this conversation
-            last_msg = db.session.execute(
-                select(ChatHistory).where(
-                    ChatHistory.user_id == current_user.id,
-                    ChatHistory.conversation_id == msg.conversation_id
-                ).order_by(ChatHistory.timestamp.desc()).limit(1)
-            ).scalar_one_or_none()
+        for row in results:
+            msg = row[0]  # ChatHistory object
+            last_timestamp = row[1]  # last_timestamp from subquery
             
-            if last_msg:
-                # Create a title from first query (truncate to 50 chars)
-                title = msg.query[:50] + '...' if len(msg.query) > 50 else msg.query
-                
-                conversations.append({
-                    'conversation_id': msg.conversation_id,
-                    'title': title,
-                    'preview': msg.query[:100] + '...' if len(msg.query) > 100 else msg.query,
-                    'last_message_time': last_msg.timestamp.isoformat(),
-                    'timestamp': last_msg.timestamp.strftime('%Y-%m-%d %H:%M')
-                })
+            # Create a title from first query (truncate to 50 chars)
+            title = msg.query[:50] + '...' if len(msg.query) > 50 else msg.query
+            
+            conversations.append({
+                'conversation_id': msg.conversation_id,
+                'title': title,
+                'preview': msg.query[:100] + '...' if len(msg.query) > 100 else msg.query,
+                'last_message_time': last_timestamp.isoformat(),
+                'timestamp': last_timestamp.strftime('%Y-%m-%d %H:%M')
+            })
         
         return jsonify({
             'conversations': conversations,
