@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FAQ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <div class="sidebar">
+             <div class="sidebar-header">
+                <h2>MyApp</h2>
+                <a href="{{ url_for('chat_page') }}" class="sidebar-button">New Chat</a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('chat_page') }}">Chat</a>
+                <a href="{{ url_for('history_page') }}">History</a>
+                <a href="{{ url_for('profile_page') }}">Profile</a>
+                <a href="{{ url_for('faq_page') }}" class="active">FAQ</a>
+            </nav>
+             <div class="sidebar-footer">
+                <img src="{{ url_for('static', filename='uploads/profiles/' + user.profile_picture) }}" alt="P" class="profile-picture-small">
+                <span>{{ user.first_name }} {{ user.last_name }}</span>
+                <form id="logout-form"><button type="submit" class="logout-btn-icon" title="Logout"></button></form>
+            </div>
+        </div>
+        
+        <div class="content-container faq-page-container">
+            <div class="faq-main-content">
+                <div class="content-header"><h1>Frequently Asked Questions</h1></div>
+                
+                <div class="trending-container">
+                    <h3>Trending This Week</h3>
+                    <div id="trending-list"><p>Loading trending topics...</p></div>
+                </div>
+
+                <div class="faq-container">
+                    <div id="category-list" class="faq-categories">
+                        <p>Loading categories...</p>
+                    </div>
+                    <div class="faq-questions">
+                        <div class="search-bar-container">
+                            <input type="text" id="faq-search-input" placeholder="Or type a keyword to generate new FAQs...">
+                        </div>
+                        <div id="question-list-items">
+                             <p class="faq-placeholder">Select a category to see its FAQs.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="{{ url_for('static', filename='faq.js') }}"></script>
+</body>
+</html>

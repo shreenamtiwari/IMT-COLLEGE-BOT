@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="sidebar-header"><h2>MyApp</h2></div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('chat_page') }}">Chat</a>
+                <a href="{{ url_for('history_page') }}" class="active">History</a>
+                <a href="{{ url_for('profile_page') }}">Profile</a>
+                <a href="{{ url_for('faq_page') }}">FAQ</a>
+            </nav>
+            <form id="logout-form" class="logout-form-sidebar">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+        <div class="content-container">
+            <div class="content-header"><h1>Conversation History</h1></div>
+            <div class="history-list">
+                {% if conversations %}
+                    {% for conv in conversations %}
+                    <a href="#" class="history-item" data-id="{{ conv.conversation_id }}">
+                        <p class="history-title">Conversation from {{ conv.last_message_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <p>No chat history found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='history.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="sidebar-header"><h2>MyApp</h2></div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('chat_page') }}">Chat</a>
+                <a href="{{ url_for('history_page') }}">History</a>
+                <a href="{{ url_for('profile_page') }}" class="active">Profile</a>
+                <a href="{{ url_for('faq_page') }}">FAQ</a>
+            </nav>
+            <form id="logout-form" class="logout-form-sidebar">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+        <div class="content-container">
+            <div class="content-header"><h1>User Profile</h1></div>
+            <div class="profile-grid">
+                <div class="profile-card">
+                    <h3>Your Details</h3>
+                    <div class="profile-info">
+                        <img id="profile-pic-preview" src="{{ url_for('static', filename='uploads/profiles/' + user.profile_picture) }}" alt="Profile Picture" class="profile-picture-large">
+                        <p><strong>Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+                        <p><strong>Email:</strong> {{ user.email }}</p>
+                        <p><strong>Phone:</strong> {{ user.phone_number }}</p>
+                    </div>
+                </div>
+                <div class="profile-card">
+                    <h3>Update Profile Picture</h3>
+                    <form id="picture-form">
+                        <input type="file" id="profile_picture_input" accept="image/*">
+                        <button type="submit">Upload Picture</button>
+                        <p id="pic-message" class="message"></p>
+                    </form>
+                </div>
+                <div class="profile-card">
+                    <h3>Change Password</h3>
+                    <form id="password-form">
+                        <div class="input-group"><label for="current_password">Current Password</label><input type="password" id="current_password" required></div>
+                        <div class="input-group"><label for="new_password">New Password</label><input type="password" id="new_password" required></div>
+                        <button type="submit">Update Password</button>
+                        <p id="pwd-message" class="message"></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='profile.js') }}"></script>
+</body>
+</html>

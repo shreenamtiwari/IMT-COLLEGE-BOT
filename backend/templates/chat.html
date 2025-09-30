@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>MyApp</h2>
+                <button id="new-chat-btn" class="sidebar-button">New Chat</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('chat_page') }}" class="active">Chat</a>
+                <a href="{{ url_for('history_page') }}">History</a>
+                <a href="{{ url_for('profile_page') }}">Profile</a>
+                <a href="{{ url_for('faq_page') }}">FAQ</a>
+            </nav>
+            <div class="sidebar-content">
+                <button id="upload-btn" class="upload-button">Upload Document</button>
+                <input type="file" id="file-input" accept=".pdf,.docx,.xlsx,.csv,.json,.txt" hidden>
+                <div id="upload-status"></div>
+            </div>
+            <div class="sidebar-footer">
+                <img src="{{ url_for('static', filename='uploads/profiles/' + user.profile_picture) }}" alt="P" class="profile-picture-small">
+                <span>{{ user.first_name }} {{ user.last_name }}</span>
+                <form id="logout-form">
+                    <button type="submit" class="logout-btn-icon" title="Logout">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 16L21 12M21 12L17 8M21 12H9M12 21H7C5.89543 21 5 20.1046 5 19V5C5 3.89543 5.89543 3 7 3H12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="chat-container">
+            <div id="chat-box" class="chat-box">
+                <div class="chat-box-wrapper">
+                    {% if not messages %}
+                        <div class="chat-message bot-message"><p>Hello! 👋 Ask me anything, or start a new chat.</p></div>
+                    {% else %}
+                        {% for msg in messages %}
+                            <div class="chat-message user-message"><p>{{ msg.query }}</p></div>
+                            <div class="chat-message bot-message">{{ msg.response|markdown|safe }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <input type="text" id="user-input" placeholder="Ask me anything...">
+                    <button id="mic-btn" class="mic-button" title="Ask with voice">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 12a1 1 0 0 0-2 0a5 5 0 0 1-10 0a1 1 0 1 0-2 0a7 7 0 0 0 6 6.92V21a1 1 0 1 0 2 0v-2.08A7 7 0 0 0 19 12z"/></svg>
+                    </button>
+                    <button id="send-btn" class="send-button" title="Send message">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" fill="currentColor"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="{{ url_for('static', filename='chat.js') }}"></script>
+</body>
+</html>

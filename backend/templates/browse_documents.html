@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Document Browser</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Admin Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header"><h2>Admin Panel</h2></div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_page') }}">Dashboard</a>
+                <a href="{{ url_for('browse_documents_page') }}" class="active">Browse Documents</a>
+                <a href="{{ url_for('admin_profile_page') }}">Profile</a>
+                <a href="{{ url_for('admin_chat_page') }}">Go to Test Chat</a>
+            </nav>
+            <form id="logout-form" class="logout-form-sidebar">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+        
+        <!-- Document Browser Content -->
+        <div class="content-container">
+            <div class="content-header">
+                <h1>Document Browser & Management</h1>
+                <p>Browse by category or search by filename to start a focused chat session.</p>
+            </div>
+            <div class="search-bar-container">
+                <input type="text" id="doc-search-input" placeholder="Search by document name...">
+            </div>
+            <div class="faq-container">
+                <div id="category-list" class="faq-categories">
+                    <p>Loading categories...</p>
+                </div>
+                <div id="document-list" class="faq-questions">
+                     <p class="faq-placeholder">Select a category to see its documents.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='browse.js') }}"></script>
+</body>
+</html>
+

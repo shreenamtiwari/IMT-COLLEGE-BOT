@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Admin Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header"><h2>Admin Panel</h2></div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_page') }}" class="active">Dashboard</a>
+                <a href="{{ url_for('browse_documents_page') }}">Browse Documents</a>
+                <a href="{{ url_for('admin_profile_page') }}">Profile</a>
+                <a href="{{ url_for('admin_chat_page') }}">Go to Test Chat</a>
+            </nav>
+            <form id="logout-form" class="logout-form-sidebar">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+        <!-- Admin Content Area -->
+        <div class="admin-container">
+             <div class="admin-header"><h1>Dashboard</h1></div>
+            <div class="admin-grid">
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <p id="total-users">...</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Users (24h)</h3>
+                    <p id="active-users">...</p>
+                </div>
+                <div class="profile-card">
+                    <h3>Upload Knowledge Document</h3>
+                    <form id="doc-upload-form">
+                        <div class="input-group">
+                            <label for="doc-category">Category</label>
+                            <select id="doc-category" required>
+                                <option value="">-- Select Category --</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Finance">Finance</option>
+                                <option value="IT">IT</option>
+                                <option value="HR">HR</option>
+                                <option value="IMT Ghaziabad Rules">IMT Ghaziabad Rules</option>
+                                <option value="College Law">College Law</option>
+                                <option value="Other">Other (Specify)</option>
+                            </select>
+                            <input type="text" id="other-category" placeholder="Enter custom category" style="display:none; margin-top:10px;">
+                        </div>
+                        <div class="input-group">
+                            <label for="doc-file">Document File</label>
+                            <input type="file" id="doc-file" required>
+                        </div>
+                        <button type="submit">Upload & Process</button>
+                        <p id="doc-upload-message" class="message"></p>
+                    </form>
+                </div>
+                <div class="chart-card">
+                    <h3>Daily Queries</h3>
+                    <canvas id="query-chart"></canvas>
+                </div>
+                <div class="table-card">
+                    <h3>Recent Users</h3>
+                    <table id="recent-users-table">
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>
+

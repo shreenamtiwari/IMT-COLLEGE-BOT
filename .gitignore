@@ -1,0 +1,18 @@
+# Environment variables
+.env
+
+# Python virtual environment
+venv/
+
+# IDE and OS files
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Generated data and log files
+backend/app.log
+backend/admin_documents/
+backend/chroma_db/
+backend/static/uploads/
