@@ -121,7 +121,7 @@ def call_openai_api(system_prompt: str, user_prompt: str, lang: str = 'en') -> s
     
     try:
         client = openai.OpenAI(api_key=api_key)
-        lang_instruction = f"Your response MUST be in the same language as the user's question, which is likely {lang}."
+        lang_instruction = "Your response MUST be in English."
         full_system_prompt = f"{system_prompt}\n{lang_instruction}"
         
         response = client.chat.completions.create(

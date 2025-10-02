@@ -69,12 +69,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await response.json();
             const formattedAnswer = data.answer ? marked.parse(data.answer) : "Sorry, an issue occurred.";
-            const feedbackHTML = currentDocId ? '' : `<div class="feedback-container"><button class="feedback-btn" data-chat-id="${data.chat_id}" data-rating="1">👍</button><button class="feedback-btn" data-chat-id="${data.chat_id}" data-rating="-1">👎</button><span class="feedback-thanks" style="display:none;">Thanks!</span></div>`;
+            const speakerIcon = 'speechSynthesis' in window ? `<button class="speaker-btn" data-text="${data.answer ? data.answer.replace(/"/g, '&quot;') : ''}" title="Read aloud"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button>` : '';
+            const feedbackHTML = currentDocId ? '' : `<div class="feedback-container">${speakerIcon}<button class="feedback-btn" data-chat-id="${data.chat_id}" data-rating="1">👍</button><button class="feedback-btn" data-chat-id="${data.chat_id}" data-rating="-1">👎</button><span class="feedback-thanks" style="display:none;">Thanks!</span></div>`;
             loadingIndicator.innerHTML = formattedAnswer + feedbackHTML;
-            if ('speechSynthesis' in window) {
-                const utterance = new SpeechSynthesisUtterance(data.answer);
-                speechSynthesis.speak(utterance);
-            }
         } catch (error) {
             loadingIndicator.innerHTML = "<p>Sorry, something went wrong.</p>";
         }
@@ -162,6 +159,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ chat_id: chatId, rating: rating }),
             });
+        }
+        
+        // Handle speaker button clicks
+        if (e.target.closest('.speaker-btn')) {
+            const btn = e.target.closest('.speaker-btn');
+            const textToSpeak = btn.getAttribute('data-text');
+            
+            if (btn.classList.contains('speaking')) {
+                // Stop speech
+                speechSynthesis.cancel();
+                btn.classList.remove('speaking');
+                btn.title = 'Read aloud';
+            } else {
+                // Start speech
+                speechSynthesis.cancel(); // Cancel any ongoing speech first
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                utterance.lang = 'en-US';
+                utterance.onend = () => {
+                    btn.classList.remove('speaking');
+                    btn.title = 'Read aloud';
+                };
+                utterance.onerror = () => {
+                    btn.classList.remove('speaking');
+                    btn.title = 'Read aloud';
+                };
+                speechSynthesis.speak(utterance);
+                btn.classList.add('speaking');
+                btn.title = 'Stop reading';
+            }
         }
     });
 
