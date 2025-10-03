@@ -176,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 speechSynthesis.cancel(); // Cancel any ongoing speech first
                 const utterance = new SpeechSynthesisUtterance(textToSpeak);
                 utterance.lang = 'en-US';
+                utterance.rate = 1.2;
                 utterance.onend = () => {
                     btn.classList.remove('speaking');
                     btn.title = 'Read aloud';
